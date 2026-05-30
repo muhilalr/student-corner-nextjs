@@ -1,0 +1,606 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model admins {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  username   String    @db.VarChar(255)
+  password   String    @db.VarChar(255)
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+}
+
+model artikel_dibacas {
+  id         BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  id_user    BigInt    @db.UnsignedBigInt
+  id_artikel BigInt    @db.UnsignedBigInt
+  created_at DateTime? @db.Timestamp(0)
+  updated_at DateTime? @db.Timestamp(0)
+  artikels   artikels  @relation(fields: [id_artikel], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "artikel_dibacas_id_artikel_foreign")
+  users      users     @relation(fields: [id_user], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "artikel_dibacas_id_user_foreign")
+
+  @@unique([id_user, id_artikel], map: "artikel_dibacas_id_user_id_artikel_unique")
+  @@index([id_artikel], map: "artikel_dibacas_id_artikel_foreign")
+}
+
+model artikels {
+  id                 BigInt               @id @default(autoincrement()) @db.UnsignedBigInt
+  subjek_materi_id   BigInt               @db.UnsignedBigInt
+  slug               String               @db.VarChar(255)
+  judul              String               @db.VarChar(255)
+  deskripsi          String               @db.Text
+  gambar             String               @db.VarChar(255)
+  created_at         DateTime?            @db.Timestamp(0)
+  updated_at         DateTime?            @db.Timestamp(0)
+  artikel_dibacas    artikel_dibacas[]
+  subjek_materis     subjek_materis       @relation(fields: [subjek_materi_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "artikels_subjek_materi_id_foreign")
+  sub_judul_artikels sub_judul_artikels[]
+
+  @@index([subjek_materi_id], map: "artikels_subjek_materi_id_foreign")
+}
+
+model cache {
+  key        String @id @db.VarChar(255)
+  value      String @db.MediumText
+  expiration Int
+}
+
+model cache_locks {
+  key        String @id @db.VarChar(255)
+  owner      String @db.VarChar(255)
+  expiration Int
+}
+
+model detail_sub_judul_artikels {
+  id                   BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  sub_judul_artikel_id BigInt             @db.UnsignedBigInt
+  konten_text          String             @db.Text
+  link_embed           String?            @db.Text
+  gambar               String?            @db.VarChar(255)
+  urutan               Int
+  created_at           DateTime?          @db.Timestamp(0)
+  updated_at           DateTime?          @db.Timestamp(0)
+  sub_judul_artikels   sub_judul_artikels @relation(fields: [sub_judul_artikel_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "detail_sub_judul_artikels_sub_judul_artikel_id_foreign")
+
+  @@index([sub_judul_artikel_id], map: "detail_sub_judul_artikels_sub_judul_artikel_id_foreign")
+}
+
+model failed_jobs {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  uuid       String   @unique(map: "failed_jobs_uuid_unique") @db.VarChar(255)
+  connection String   @db.Text
+  queue      String   @db.Text
+  payload    String   @db.LongText
+  exception  String   @db.LongText
+  failed_at  DateTime @default(now()) @db.Timestamp(0)
+}
+
+model hasil_kuis_regulers {
+  id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  id_user               BigInt                  @db.UnsignedBigInt
+  id_kuis_reguler       BigInt                  @db.UnsignedBigInt
+  skor                  Int                     @default(0)
+  jawaban_benar         Int
+  jawaban_salah         Int
+  durasi_pengerjaan     Int?
+  created_at            DateTime?               @db.Timestamp(0)
+  updated_at            DateTime?               @db.Timestamp(0)
+  kuis_regulers         kuis_regulers           @relation(fields: [id_kuis_reguler], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "hasil_kuis_regulers_id_kuis_reguler_foreign")
+  users                 users                   @relation(fields: [id_user], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "hasil_kuis_regulers_id_user_foreign")
+  jawaban_kuis_regulers jawaban_kuis_regulers[]
+
+  @@index([id_kuis_reguler], map: "hasil_kuis_regulers_id_kuis_reguler_foreign")
+  @@index([id_user], map: "hasil_kuis_regulers_id_user_foreign")
+}
+
+model hasil_kuis_tantangan_bulanans {
+  id                         BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  id_user                    BigInt                       @db.UnsignedBigInt
+  id_kuis_tantangan_bulanan  BigInt                       @db.UnsignedBigInt
+  skor                       Int                          @default(0)
+  jawaban_benar              Int
+  jawaban_salah              Int
+  durasi_pengerjaan          Int?
+  created_at                 DateTime?                    @db.Timestamp(0)
+  updated_at                 DateTime?                    @db.Timestamp(0)
+  kuis_tantangan_bulanans    kuis_tantangan_bulanans      @relation(fields: [id_kuis_tantangan_bulanan], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "hasil_kuis_tantangan_bulanans_id_kuis_tantangan_bulanan_foreign")
+  users                      users                        @relation(fields: [id_user], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "hasil_kuis_tantangan_bulanans_id_user_foreign")
+  jawaban_tantangan_bulanans jawaban_tantangan_bulanans[]
+
+  @@index([id_kuis_tantangan_bulanan], map: "hasil_kuis_tantangan_bulanans_id_kuis_tantangan_bulanan_foreign")
+  @@index([id_user], map: "hasil_kuis_tantangan_bulanans_id_user_foreign")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model infografis {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  subjek_materi_id    BigInt                @db.UnsignedBigInt
+  judul               String                @db.VarChar(255)
+  deskripsi           String                @db.Text
+  gambar              String                @db.VarChar(255)
+  file_infografis     String                @db.VarChar(255)
+  created_at          DateTime?             @db.Timestamp(0)
+  updated_at          DateTime?             @db.Timestamp(0)
+  subjek_materis      subjek_materis        @relation(fields: [subjek_materi_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "infografis_subjek_materi_id_foreign")
+  infografis_dilihats infografis_dilihats[]
+
+  @@index([subjek_materi_id], map: "infografis_subjek_materi_id_foreign")
+}
+
+model infografis_dilihats {
+  id            BigInt     @id @default(autoincrement()) @db.UnsignedBigInt
+  id_user       BigInt     @db.UnsignedBigInt
+  id_infografis BigInt     @db.UnsignedBigInt
+  created_at    DateTime?  @db.Timestamp(0)
+  updated_at    DateTime?  @db.Timestamp(0)
+  infografis    infografis @relation(fields: [id_infografis], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "infografis_dilihats_id_infografis_foreign")
+  users         users      @relation(fields: [id_user], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "infografis_dilihats_id_user_foreign")
+
+  @@unique([id_user, id_infografis], map: "infografis_dilihats_id_user_id_infografis_unique")
+  @@index([id_infografis], map: "infografis_dilihats_id_infografis_foreign")
+}
+
+model informasi_magangs {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  deskripsi   String    @db.Text
+  persyaratan String    @db.Text
+  benefit     String    @db.Text
+  info_kontak String    @db.Text
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+}
+
+model informasi_risets {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  deskripsi   String    @db.Text
+  persyaratan String    @db.Text
+  benefit     String    @db.Text
+  info_kontak String    @db.Text
+  created_at  DateTime? @db.Timestamp(0)
+  updated_at  DateTime? @db.Timestamp(0)
+}
+
+model jawaban_kuis_regulers {
+  id                    BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  id_hasil_kuis_reguler BigInt              @db.UnsignedBigInt
+  id_soal_kuis_reguler  BigInt              @db.UnsignedBigInt
+  jawaban_user          String              @db.Text
+  benar                 Boolean
+  created_at            DateTime?           @db.Timestamp(0)
+  updated_at            DateTime?           @db.Timestamp(0)
+  hasil_kuis_regulers   hasil_kuis_regulers @relation(fields: [id_hasil_kuis_reguler], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "jawaban_kuis_regulers_id_hasil_kuis_reguler_foreign")
+  soal_kuis_regulers    soal_kuis_regulers  @relation(fields: [id_soal_kuis_reguler], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "jawaban_kuis_regulers_id_soal_kuis_reguler_foreign")
+
+  @@index([id_hasil_kuis_reguler], map: "jawaban_kuis_regulers_id_hasil_kuis_reguler_foreign")
+  @@index([id_soal_kuis_reguler], map: "jawaban_kuis_regulers_id_soal_kuis_reguler_foreign")
+}
+
+model jawaban_tantangan_bulanans {
+  id                            BigInt                        @id @default(autoincrement()) @db.UnsignedBigInt
+  id_hasil_tantangan_bulanan    BigInt                        @db.UnsignedBigInt
+  id_soal_tantangan_bulanan     BigInt                        @db.UnsignedBigInt
+  jawaban_user                  String                        @db.Text
+  benar                         Boolean
+  created_at                    DateTime?                     @db.Timestamp(0)
+  updated_at                    DateTime?                     @db.Timestamp(0)
+  hasil_kuis_tantangan_bulanans hasil_kuis_tantangan_bulanans @relation(fields: [id_hasil_tantangan_bulanan], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "jawaban_tantangan_bulanans_id_hasil_tantangan_bulanan_foreign")
+  soal_kuis_tantangan_bulanans  soal_kuis_tantangan_bulanans  @relation(fields: [id_soal_tantangan_bulanan], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "jawaban_tantangan_bulanans_id_soal_tantangan_bulanan_foreign")
+
+  @@index([id_hasil_tantangan_bulanan], map: "jawaban_tantangan_bulanans_id_hasil_tantangan_bulanan_foreign")
+  @@index([id_soal_tantangan_bulanan], map: "jawaban_tantangan_bulanans_id_soal_tantangan_bulanan_foreign")
+}
+
+model job_batches {
+  id             String  @id @db.VarChar(255)
+  name           String  @db.VarChar(255)
+  total_jobs     Int
+  pending_jobs   Int
+  failed_jobs    Int
+  failed_job_ids String  @db.LongText
+  options        String? @db.MediumText
+  cancelled_at   Int?
+  created_at     Int
+  finished_at    Int?
+}
+
+model jobs {
+  id           BigInt @id @default(autoincrement()) @db.UnsignedBigInt
+  queue        String @db.VarChar(255)
+  payload      String @db.LongText
+  attempts     Int    @db.UnsignedTinyInt
+  reserved_at  Int?   @db.UnsignedInt
+  available_at Int    @db.UnsignedInt
+  created_at   Int    @db.UnsignedInt
+
+  @@index([queue], map: "jobs_queue_index")
+}
+
+model kuis_regulers {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  judul               String                @db.VarChar(255)
+  deskripsi           String                @db.Text
+  gambar              String                @db.VarChar(255)
+  durasi_menit        Int                   @default(15)
+  slug                String                @unique(map: "kuis_regulers_slug_unique") @db.VarChar(255)
+  created_at          DateTime?             @db.Timestamp(0)
+  updated_at          DateTime?             @db.Timestamp(0)
+  hasil_kuis_regulers hasil_kuis_regulers[]
+  soal_kuis_regulers  soal_kuis_regulers[]
+}
+
+model kuis_tantangan_bulanans {
+  id                            BigInt                          @id @default(autoincrement()) @db.UnsignedBigInt
+  id_periode                    BigInt                          @db.UnsignedBigInt
+  judul                         String                          @db.VarChar(255)
+  deskripsi                     String                          @db.Text
+  tanggal_mulai                 DateTime                        @db.Date
+  tanggal_selesai               DateTime                        @db.Date
+  durasi_menit                  Int                             @default(15)
+  status                        kuis_tantangan_bulanans_status  @default(nonaktif)
+  slug                          String                          @db.VarChar(255)
+  created_at                    DateTime?                       @db.Timestamp(0)
+  updated_at                    DateTime?                       @db.Timestamp(0)
+  hasil_kuis_tantangan_bulanans hasil_kuis_tantangan_bulanans[]
+  periodes                      periodes                        @relation(fields: [id_periode], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "kuis_tantangan_bulanans_id_periode_foreign")
+  soal_kuis_tantangan_bulanans  soal_kuis_tantangan_bulanans[]
+
+  @@index([id_periode], map: "kuis_tantangan_bulanans_id_periode_foreign")
+}
+
+model log_harian_magang_users {
+  id                    BigInt                                    @id @default(autoincrement()) @db.UnsignedBigInt
+  id_pendaftaran_magang BigInt                                    @db.UnsignedBigInt
+  tanggal               DateTime                                  @db.Date
+  uraian_kegiatan       String                                    @db.Text
+  status_kehadiran      log_harian_magang_users_status_kehadiran
+  catatan               String?                                   @db.Text
+  status_verifikasi     log_harian_magang_users_status_verifikasi @default(pending)
+  created_at            DateTime?                                 @db.Timestamp(0)
+  updated_at            DateTime?                                 @db.Timestamp(0)
+  pendaftaran_magangs   pendaftaran_magangs                       @relation(fields: [id_pendaftaran_magang], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "log_harian_magang_users_id_pendaftaran_magang_foreign")
+
+  @@index([id_pendaftaran_magang], map: "log_harian_magang_users_id_pendaftaran_magang_foreign")
+}
+
+model migrations {
+  id        Int    @id @default(autoincrement()) @db.UnsignedInt
+  migration String @db.VarChar(255)
+  batch     Int
+}
+
+model model_has_permissions {
+  permission_id BigInt      @db.UnsignedBigInt
+  model_type    String      @db.VarChar(255)
+  model_id      BigInt      @db.UnsignedBigInt
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "model_has_permissions_permission_id_foreign")
+
+  @@id([permission_id, model_id, model_type])
+  @@index([model_id, model_type], map: "model_has_permissions_model_id_model_type_index")
+}
+
+model model_has_roles {
+  role_id    BigInt @db.UnsignedBigInt
+  model_type String @db.VarChar(255)
+  model_id   BigInt @db.UnsignedBigInt
+  roles      roles  @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "model_has_roles_role_id_foreign")
+
+  @@id([role_id, model_id, model_type])
+  @@index([model_id, model_type], map: "model_has_roles_model_id_model_type_index")
+}
+
+model opsi_soal_kuis_regulers {
+  id                   BigInt             @id @default(autoincrement()) @db.UnsignedBigInt
+  id_soal_kuis_reguler BigInt             @db.UnsignedBigInt
+  label                String             @db.VarChar(255)
+  teks_opsi            String             @db.Text
+  created_at           DateTime?          @db.Timestamp(0)
+  updated_at           DateTime?          @db.Timestamp(0)
+  soal_kuis_regulers   soal_kuis_regulers @relation(fields: [id_soal_kuis_reguler], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "opsi_soal_kuis_regulers_id_soal_kuis_reguler_foreign")
+
+  @@index([id_soal_kuis_reguler], map: "opsi_soal_kuis_regulers_id_soal_kuis_reguler_foreign")
+}
+
+model opsi_soal_kuis_tantangan_bulanans {
+  id                           BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  id_soal_tantangan            BigInt                       @db.UnsignedBigInt
+  label                        String                       @db.VarChar(255)
+  teks_opsi                    String                       @db.Text
+  created_at                   DateTime?                    @db.Timestamp(0)
+  updated_at                   DateTime?                    @db.Timestamp(0)
+  soal_kuis_tantangan_bulanans soal_kuis_tantangan_bulanans @relation(fields: [id_soal_tantangan], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "opsi_soal_kuis_tantangan_bulanans_id_soal_tantangan_foreign")
+
+  @@index([id_soal_tantangan], map: "opsi_soal_kuis_tantangan_bulanans_id_soal_tantangan_foreign")
+}
+
+model password_reset_tokens {
+  email      String    @id @db.VarChar(255)
+  token      String    @db.VarChar(255)
+  created_at DateTime? @db.Timestamp(0)
+}
+
+model pendaftaran_magangs {
+  id                      BigInt                     @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id                 BigInt                     @db.UnsignedBigInt
+  nama                    String                     @db.VarChar(255)
+  email                   String                     @db.VarChar(255)
+  no_hp                   String                     @db.VarChar(255)
+  cv_file                 String                     @db.VarChar(255)
+  surat_permohonan        String                     @db.VarChar(255)
+  surat_motivasi          String?                    @db.Text
+  is_agreed               Boolean                    @default(false)
+  agreed_at               DateTime?                  @db.Timestamp(0)
+  laporan_magang          String?                    @db.VarChar(255)
+  sertifikat_magang       String?                    @db.VarChar(255)
+  tanggal_mulai           DateTime                   @db.Date
+  tanggal_selesai         DateTime                   @db.Date
+  status                  pendaftaran_magangs_status @default(diproses)
+  created_at              DateTime?                  @db.Timestamp(0)
+  updated_at              DateTime?                  @db.Timestamp(0)
+  log_harian_magang_users log_harian_magang_users[]
+  users                   users                      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "pendaftaran_magangs_user_id_foreign")
+
+  @@index([user_id], map: "pendaftaran_magangs_user_id_foreign")
+}
+
+model pendaftaran_risets {
+  id               BigInt                    @id @default(autoincrement()) @db.UnsignedBigInt
+  user_id          BigInt                    @db.UnsignedBigInt
+  nama             String                    @db.VarChar(255)
+  email            String                    @db.VarChar(255)
+  judul_riset      String                    @db.VarChar(255)
+  no_hp            String                    @db.VarChar(255)
+  cv_file          String                    @db.VarChar(255)
+  surat_permohonan String                    @db.VarChar(255)
+  surat_motivasi   String?                   @db.Text
+  is_agreed        Boolean                   @default(false)
+  agreed_at        DateTime?                 @db.Timestamp(0)
+  laporan_riset    String?                   @db.VarChar(255)
+  sertifikat_riset String?                   @db.VarChar(255)
+  tanggal_mulai    DateTime                  @db.Date
+  tanggal_selesai  DateTime                  @db.Date
+  status           pendaftaran_risets_status @default(diproses)
+  created_at       DateTime?                 @db.Timestamp(0)
+  updated_at       DateTime?                 @db.Timestamp(0)
+  users            users                     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "pendaftaran_risets_user_id_foreign")
+
+  @@index([user_id], map: "pendaftaran_risets_user_id_foreign")
+}
+
+model periodes {
+  id                      BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  periode                 Int                         @unique(map: "periodes_periode_unique")
+  status_leaderboard      periodes_status_leaderboard @default(nonaktif)
+  created_at              DateTime?                   @db.Timestamp(0)
+  updated_at              DateTime?                   @db.Timestamp(0)
+  kuis_tantangan_bulanans kuis_tantangan_bulanans[]
+}
+
+model permissions {
+  id                    BigInt                  @id @default(autoincrement()) @db.UnsignedBigInt
+  name                  String                  @db.VarChar(255)
+  guard_name            String                  @db.VarChar(255)
+  created_at            DateTime?               @db.Timestamp(0)
+  updated_at            DateTime?               @db.Timestamp(0)
+  model_has_permissions model_has_permissions[]
+  role_has_permissions  role_has_permissions[]
+
+  @@unique([name, guard_name], map: "permissions_name_guard_name_unique")
+}
+
+model personal_access_tokens {
+  id             BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  tokenable_type String    @db.VarChar(255)
+  tokenable_id   BigInt    @db.UnsignedBigInt
+  name           String    @db.Text
+  token          String    @unique(map: "personal_access_tokens_token_unique") @db.VarChar(64)
+  abilities      String?   @db.Text
+  last_used_at   DateTime? @db.Timestamp(0)
+  expires_at     DateTime? @db.Timestamp(0)
+  created_at     DateTime? @db.Timestamp(0)
+  updated_at     DateTime? @db.Timestamp(0)
+
+  @@index([expires_at], map: "personal_access_tokens_expires_at_index")
+  @@index([tokenable_type, tokenable_id], map: "personal_access_tokens_tokenable_type_tokenable_id_index")
+}
+
+model role_has_permissions {
+  permission_id BigInt      @db.UnsignedBigInt
+  role_id       BigInt      @db.UnsignedBigInt
+  permissions   permissions @relation(fields: [permission_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "role_has_permissions_permission_id_foreign")
+  roles         roles       @relation(fields: [role_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "role_has_permissions_role_id_foreign")
+
+  @@id([permission_id, role_id])
+  @@index([role_id], map: "role_has_permissions_role_id_foreign")
+}
+
+model roles {
+  id                   BigInt                 @id @default(autoincrement()) @db.UnsignedBigInt
+  name                 String                 @db.VarChar(255)
+  guard_name           String                 @db.VarChar(255)
+  created_at           DateTime?              @db.Timestamp(0)
+  updated_at           DateTime?              @db.Timestamp(0)
+  model_has_roles      model_has_roles[]
+  role_has_permissions role_has_permissions[]
+
+  @@unique([name, guard_name], map: "roles_name_guard_name_unique")
+}
+
+model sessions {
+  id            String  @id @db.VarChar(255)
+  user_id       BigInt? @db.UnsignedBigInt
+  ip_address    String? @db.VarChar(45)
+  user_agent    String? @db.Text
+  payload       String  @db.LongText
+  last_activity Int
+
+  @@index([last_activity], map: "sessions_last_activity_index")
+  @@index([user_id], map: "sessions_user_id_index")
+}
+
+model soal_kuis_regulers {
+  id                      BigInt                       @id @default(autoincrement()) @db.UnsignedBigInt
+  id_kuis_reguler         BigInt                       @db.UnsignedBigInt
+  gambar                  String?                      @db.VarChar(255)
+  soal                    String                       @db.Text
+  tipe_soal               soal_kuis_regulers_tipe_soal
+  jawaban                 String                       @db.Text
+  created_at              DateTime?                    @db.Timestamp(0)
+  updated_at              DateTime?                    @db.Timestamp(0)
+  jawaban_kuis_regulers   jawaban_kuis_regulers[]
+  opsi_soal_kuis_regulers opsi_soal_kuis_regulers[]
+  kuis_regulers           kuis_regulers                @relation(fields: [id_kuis_reguler], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "soal_kuis_regulers_id_kuis_reguler_foreign")
+
+  @@index([id_kuis_reguler], map: "soal_kuis_regulers_id_kuis_reguler_foreign")
+}
+
+model soal_kuis_tantangan_bulanans {
+  id                                BigInt                                 @id @default(autoincrement()) @db.UnsignedBigInt
+  id_kuis_tantangan_bulanan         BigInt                                 @db.UnsignedBigInt
+  gambar                            String?                                @db.VarChar(255)
+  soal                              String                                 @db.Text
+  tipe_soal                         soal_kuis_tantangan_bulanans_tipe_soal
+  jawaban                           String                                 @db.Text
+  created_at                        DateTime?                              @db.Timestamp(0)
+  updated_at                        DateTime?                              @db.Timestamp(0)
+  jawaban_tantangan_bulanans        jawaban_tantangan_bulanans[]
+  opsi_soal_kuis_tantangan_bulanans opsi_soal_kuis_tantangan_bulanans[]
+  kuis_tantangan_bulanans           kuis_tantangan_bulanans                @relation(fields: [id_kuis_tantangan_bulanan], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "soal_kuis_tantangan_bulanans_id_kuis_tantangan_bulanan_foreign")
+
+  @@index([id_kuis_tantangan_bulanan], map: "soal_kuis_tantangan_bulanans_id_kuis_tantangan_bulanan_foreign")
+}
+
+model sub_judul_artikels {
+  id                        BigInt                      @id @default(autoincrement()) @db.UnsignedBigInt
+  id_artikel                BigInt                      @db.UnsignedBigInt
+  sub_judul                 String                      @db.VarChar(255)
+  urutan                    Int
+  created_at                DateTime?                   @db.Timestamp(0)
+  updated_at                DateTime?                   @db.Timestamp(0)
+  detail_sub_judul_artikels detail_sub_judul_artikels[]
+  artikels                  artikels                    @relation(fields: [id_artikel], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "sub_judul_artikels_id_artikel_foreign")
+
+  @@index([id_artikel], map: "sub_judul_artikels_id_artikel_foreign")
+}
+
+model subjek_materis {
+  id                  BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  slug                String                @unique(map: "subjek_materis_slug_unique") @db.VarChar(255)
+  judul               String                @db.VarChar(255)
+  deskripsi           String                @db.Text
+  gambar              String                @db.VarChar(255)
+  created_at          DateTime?             @db.Timestamp(0)
+  updated_at          DateTime?             @db.Timestamp(0)
+  artikels            artikels[]
+  infografis          infografis[]
+  video_pembelajarans video_pembelajarans[]
+}
+
+model users {
+  id                            BigInt                          @id @default(autoincrement()) @db.UnsignedBigInt
+  name                          String                          @db.VarChar(255)
+  email                         String                          @unique(map: "users_email_unique") @db.VarChar(255)
+  jenis_kelamin                 users_jenis_kelamin
+  no_hp                         String                          @db.VarChar(255)
+  instansi                      String                          @db.VarChar(255)
+  foto                          String?                         @db.VarChar(255)
+  password                      String                          @db.VarChar(255)
+  otp_code                      String?                         @db.VarChar(255)
+  otp_expires_at                DateTime?                       @db.Timestamp(0)
+  is_verified                   Boolean                         @default(false)
+  pending_email                 String?                         @db.VarChar(255)
+  remember_token                String?                         @db.VarChar(100)
+  slug                          String                          @db.VarChar(255)
+  created_at                    DateTime?                       @db.Timestamp(0)
+  updated_at                    DateTime?                       @db.Timestamp(0)
+  artikel_dibacas               artikel_dibacas[]
+  hasil_kuis_regulers           hasil_kuis_regulers[]
+  hasil_kuis_tantangan_bulanans hasil_kuis_tantangan_bulanans[]
+  infografis_dilihats           infografis_dilihats[]
+  pendaftaran_magangs           pendaftaran_magangs[]
+  pendaftaran_risets            pendaftaran_risets[]
+  video_dilihats                video_dilihats[]
+}
+
+model video_dilihats {
+  id                  BigInt              @id @default(autoincrement()) @db.UnsignedBigInt
+  id_user             BigInt              @db.UnsignedBigInt
+  id_video            BigInt              @db.UnsignedBigInt
+  created_at          DateTime?           @db.Timestamp(0)
+  updated_at          DateTime?           @db.Timestamp(0)
+  users               users               @relation(fields: [id_user], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "video_dilihats_id_user_foreign")
+  video_pembelajarans video_pembelajarans @relation(fields: [id_video], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "video_dilihats_id_video_foreign")
+
+  @@unique([id_user, id_video], map: "video_dilihats_id_user_id_video_unique")
+  @@index([id_video], map: "video_dilihats_id_video_foreign")
+}
+
+model video_pembelajarans {
+  id               BigInt           @id @default(autoincrement()) @db.UnsignedBigInt
+  subjek_materi_id BigInt           @db.UnsignedBigInt
+  judul            String           @db.VarChar(255)
+  slug             String           @unique(map: "video_pembelajarans_slug_unique") @db.VarChar(255)
+  deskripsi        String           @db.Text
+  link             String           @db.VarChar(255)
+  created_at       DateTime?        @db.Timestamp(0)
+  updated_at       DateTime?        @db.Timestamp(0)
+  video_dilihats   video_dilihats[]
+  subjek_materis   subjek_materis   @relation(fields: [subjek_materi_id], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "video_pembelajarans_subjek_materi_id_foreign")
+
+  @@index([subjek_materi_id], map: "video_pembelajarans_subjek_materi_id_foreign")
+}
+
+enum periodes_status_leaderboard {
+  aktif
+  nonaktif
+}
+
+enum users_jenis_kelamin {
+  Laki_laki @map("Laki-laki")
+  Perempuan
+}
+
+enum log_harian_magang_users_status_kehadiran {
+  hadir
+  sakit
+  izin
+}
+
+enum soal_kuis_regulers_tipe_soal {
+  Pilihan_Ganda @map("Pilihan Ganda")
+  Isian_Singkat @map("Isian Singkat")
+}
+
+enum soal_kuis_tantangan_bulanans_tipe_soal {
+  Pilihan_Ganda @map("Pilihan Ganda")
+  Isian_Singkat @map("Isian Singkat")
+}
+
+enum log_harian_magang_users_status_verifikasi {
+  pending
+  disetujui
+  ditolak
+}
+
+enum kuis_tantangan_bulanans_status {
+  aktif
+  nonaktif
+}
+
+enum pendaftaran_magangs_status {
+  diproses
+  diterima
+  ditolak
+  selesai
+}
+
+enum pendaftaran_risets_status {
+  diproses
+  diterima
+  ditolak
+  selesai
+}

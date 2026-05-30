@@ -1,0 +1,24 @@
+import Navbar from "@/components/navbar";
+import FooterSection from "@/components/footer";
+import { getSubjekMateriItems } from "@/lib/subjek-materi";
+import { connection } from "next/server";
+
+export default async function MainLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  await connection();
+
+  const edukasiItems = await getSubjekMateriItems();
+
+  return (
+    <>
+      <Navbar edukasiItems={edukasiItems} />
+      <div className="flex-1 w-full">
+        {children}
+      </div>
+      <FooterSection />
+    </>
+  );
+}

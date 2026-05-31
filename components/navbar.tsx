@@ -4,14 +4,16 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
 import Dropdown from "./dropdown";
 import type { SubjekMateriItem } from "@/lib/subjek-materi";
 
 type NavbarProps = {
   edukasiItems?: SubjekMateriItem[];
+  user?: { name?: string | null; email?: string | null; image?: string | null };
 };
 
-const Navbar = ({ edukasiItems = [] }: NavbarProps) => {
+const Navbar = ({ edukasiItems = [], user }: NavbarProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
   const edukasiMenu = edukasiItems.map((item) => ({
@@ -91,12 +93,44 @@ const Navbar = ({ edukasiItems = [] }: NavbarProps) => {
           </div>
 
           <div className="hidden md:block">
-            <Link
-              href="/login"
-              className="rounded-md bg-second px-4 py-2 font-medium text-white hover:bg-second-hover"
-            >
-              Login
-            </Link>
+            {user ? (
+              <div className="group relative">
+                <div className="flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 transition hover:bg-slate-50">
+                  {user.image ? (
+                    <Image
+                      src={user.image}
+                      alt={user.name || "Profile"}
+                      width={28}
+                      height={28}
+                      className="rounded-full"
+                    />
+                  ) : (
+                    <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700">
+                      {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                    </div>
+                  )}
+                  <span className="text-sm font-medium text-slate-700">
+                    {user.name ? user.name.split(" ").slice(0, 2).join(" ") : "User"}
+                  </span>
+                </div>
+                {/* Dropdown for Logout */}
+                <div className="absolute right-0 hidden w-48 flex-col rounded-md border border-slate-200 bg-white shadow-lg group-hover:flex">
+                  <button
+                    onClick={() => signOut()}
+                    className="w-full rounded-md px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                  >
+                    Logout
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <Link
+                href="/login"
+                className="rounded-md bg-second px-4 py-2 font-medium text-white hover:bg-second-hover"
+              >
+                Login
+              </Link>
+            )}
           </div>
 
           <button
@@ -263,13 +297,48 @@ const Navbar = ({ edukasiItems = [] }: NavbarProps) => {
             </details>
 
             <div className="mt-6 border-t border-gray-200 pt-4">
-              <Link
-                href="/login"
-                className="block w-full rounded-md bg-second px-4 py-3 text-center font-medium text-white transition-colors duration-200 hover:bg-second-hover"
-                onClick={closeMobileMenu}
-              >
-                Login
-              </Link>
+              {user ? (
+                <div className="flex flex-col gap-4">
+                  <div className="flex items-center gap-3 px-4">
+                    {user.image ? (
+                      <Image
+                        src={user.image}
+                        alt={user.name || "Profile"}
+                        width={40}
+                        height={40}
+                        className="rounded-full"
+                      />
+                    ) : (
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 text-lg font-semibold text-blue-700">
+                        {user.name ? user.name.charAt(0).toUpperCase() : "U"}
+                      </div>
+                    )}
+                    <div className="flex flex-col">
+                      <span className="text-base font-semibold text-slate-800">
+                        {user.name ? user.name.split(" ").slice(0, 2).join(" ") : "User"}
+                      </span>
+                      <span className="text-xs text-slate-500">{user.email}</span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => {
+                      closeMobileMenu();
+                      signOut();
+                    }}
+                    className="block w-full rounded-md border border-slate-200 px-4 py-2 text-center font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                <Link
+                  href="/login"
+                  className="block w-full rounded-md bg-second px-4 py-3 text-center font-medium text-white transition-colors duration-200 hover:bg-second-hover"
+                  onClick={closeMobileMenu}
+                >
+                  Login
+                </Link>
+              )}
             </div>
           </div>
         </div>

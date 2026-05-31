@@ -10,7 +10,7 @@ export default function RegisterPage() {
   const [form, setForm] = useState({
     name: "",
     email: "",
-    jenis_kelamin: "Laki-laki",
+    jenis_kelamin: "",
     no_hp: "",
     instansi: "",
     password: "",
@@ -53,18 +53,8 @@ export default function RegisterPage() {
         return;
       }
 
-      // Automatically login after successful registration
-      const signInRes = await signIn("credentials", {
-        redirect: false,
-        email: form.email,
-        password: form.password,
-      });
-
-      if (signInRes?.ok) {
-        router.push("/dashboard");
-      } else {
-        router.push("/login");
-      }
+      // Arahkan user ke halaman verifikasi OTP
+      router.push(`/verify-email?email=${encodeURIComponent(form.email)}`);
     } catch (err: any) {
       setError("Terjadi kesalahan. Coba lagi.");
       setLoading(false);
@@ -73,7 +63,7 @@ export default function RegisterPage() {
 
   const handleGoogle = async () => {
     setGoogleLoading(true);
-    await signIn("google", { callbackUrl: "/dashboard" });
+    await signIn("google", { callbackUrl: "/" });
   };
 
   const EyeIcon = ({ show }: { show: boolean }) =>
@@ -97,8 +87,8 @@ export default function RegisterPage() {
         </p>
         
         {error && (
-          <div className="bg-red-50 text-red-600 border border-red-200 rounded-md p-3 mb-6 text-sm flex items-center gap-2">
-            <span>⚠</span> {error}
+          <div className="bg-red-50 text-red-700 border-l-4 border-red-500 rounded-md p-3 mb-6 text-sm flex items-center gap-2">
+            {error}
           </div>
         )}
 
@@ -145,6 +135,7 @@ export default function RegisterPage() {
               required
               className="border border-gray-300 rounded-md w-full px-3 py-2 text-gray-700 focus:outline-none focus:border-utama focus:ring-1 focus:ring-utama bg-white transition-colors"
             >
+              <option value="" disabled>Pilih Jenis Kelamin</option>
               <option value="Laki-laki">Laki-laki</option>
               <option value="Perempuan">Perempuan</option>
             </select>

@@ -8,7 +8,7 @@ import Link from "next/link";
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") || "/dashboard";
+  const callbackUrl = searchParams.get("callbackUrl") || "/";
 
   const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState("");
@@ -75,8 +75,16 @@ export default function LoginPage() {
         </p>
         
         {error && (
-          <div className="bg-red-50 text-red-600 border border-red-200 rounded-md p-3 mb-6 text-sm flex items-center gap-2">
-            <span>⚠</span> {error}
+          <div className="bg-red-50 text-red-700 border-l-4 border-red-500 rounded-md p-3 mb-6 text-sm flex flex-col gap-2">
+            <div>{error}</div>
+            {error.includes("belum diverifikasi") && (
+              <button
+                onClick={() => router.push(`/verify-email?email=${encodeURIComponent(form.email)}`)}
+                className="self-center font-semibold underline hover:text-red-200 hover:cursor-pointer"
+              >
+                Klik di sini untuk verifikasi sekarang
+              </button>
+            )}
           </div>
         )}
         

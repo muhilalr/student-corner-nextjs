@@ -1,6 +1,15 @@
+"use client";
+
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 
 const FooterSection = () => {
+  const pathname = usePathname();
+  
+  // Home page ends with a white background, other pages use the default #EEF0F2 background
+  const isHome = pathname === "/";
+  const fillClass = isHome ? "fill-white" : "fill-[#EEF0F2]";
+
   return (
     // <!-- Footer -->
     <footer className="relative bg-utama pt-16 pb-2">
@@ -13,7 +22,7 @@ const FooterSection = () => {
         >
           <path
             d="M0,0 C480,100 960,100 1440,0 L1440,0 L0,0 Z"
-            className="fill-white"
+            className={fillClass}
           ></path>
         </svg>
       </div>

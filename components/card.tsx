@@ -22,8 +22,7 @@ const Card = ({ image, title, description, href = "#" }: CardProps) => {
         <img
           src={image}
           alt={title}
-          fill
-          className="rounded-xl object-cover brightness-85"
+          className="rounded-xl w-full h-full object-cover brightness-85"
         />
       </div>
 

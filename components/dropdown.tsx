@@ -17,7 +17,7 @@ const getMenuItem = (item: DropdownMenuItem) => {
   if (typeof item === "string") {
     return {
       label: item,
-      href: "#",
+      href: item,
     };
   }
 

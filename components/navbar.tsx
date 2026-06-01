@@ -13,6 +13,21 @@ type NavbarProps = {
   user?: { name?: string | null; email?: string | null; image?: string | null };
 };
 
+const alatInteraktifMenu = [
+  {
+    label: "Kalkulator Statistik",
+    href: "/kalkulator-statistik",
+  },
+  {
+    label: "Visualisasi Data",
+    href: "/alat-interaktif/visualisasi-data",
+  },
+  {
+    label: "Simulasi Statistik",
+    href: "/alat-interaktif/simulasi-statistik",
+  },
+];
+
 const Navbar = ({ edukasiItems = [], user }: NavbarProps) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -74,11 +89,8 @@ const Navbar = ({ edukasiItems = [], user }: NavbarProps) => {
             <Dropdown label="Konten Edukasi" menu={edukasiMenu} />
             <Dropdown
               label="Alat Interaktif"
-              menu={[
-                "Kalkulator Statistik",
-                "Visualisasi Data",
-                "Simulasi Statistik",
-              ]}
+              menu={alatInteraktifMenu}
+              
             />
             <Link
               href="/"
@@ -255,9 +267,11 @@ const Navbar = ({ edukasiItems = [], user }: NavbarProps) => {
                 Alat Interaktif
               </summary>
               <div className="collapse-content">
-                <button className="w-full rounded-md px-4 py-2 text-left text-sm text-gray-600 hover:cursor-pointer hover:bg-gray-50">
-                  Kalkulator Statistik
-                </button>
+                <a href="/kalkulator-statistik">
+                  <button className="w-full rounded-md px-4 py-2 text-left text-sm text-gray-600 hover:cursor-pointer hover:bg-gray-50">
+                    Kalkulator Statistik
+                  </button>
+                </a>
                 <button className="w-full rounded-md px-4 py-2 text-left text-sm text-gray-600 hover:cursor-pointer hover:bg-gray-50">
                   Visualisasi Data
                 </button>

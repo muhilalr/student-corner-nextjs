@@ -209,7 +209,7 @@ const AlatInteraktifSection = () => {
             </p>
           </div>
         </Link>
-        <Link href="/visualisasi-data">
+        <Link href="/simulasi-statistik">
           <div className="rounded-lg bg-white p-4 md:p-6 shadow-md transition-all duration-300 hover:shadow-lg">
             <div className="mb-4 flex h-10 w-10 md:h-12 md:w-12 items-center justify-center rounded-lg bg-purple-400">
               <ChartNoAxesColumnIncreasing color="#ffffff" strokeWidth={2.5} />

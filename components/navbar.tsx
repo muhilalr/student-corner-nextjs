@@ -20,11 +20,11 @@ const alatInteraktifMenu = [
   },
   {
     label: "Visualisasi Data",
-    href: "/alat-interaktif/visualisasi-data",
+    href: "/visualisasi-data",
   },
   {
     label: "Simulasi Statistik",
-    href: "/alat-interaktif/simulasi-statistik",
+    href: "/simulasi-statistik",
   },
 ];
 
@@ -272,12 +272,16 @@ const Navbar = ({ edukasiItems = [], user }: NavbarProps) => {
                     Kalkulator Statistik
                   </button>
                 </a>
-                <button className="w-full rounded-md px-4 py-2 text-left text-sm text-gray-600 hover:cursor-pointer hover:bg-gray-50">
-                  Visualisasi Data
-                </button>
-                <button className="w-full rounded-md px-4 py-2 text-left text-sm text-gray-600 hover:cursor-pointer hover:bg-gray-50">
-                  Simulasi Statistik
-                </button>
+                <a href="/visualisasi-data">
+                  <button className="w-full rounded-md px-4 py-2 text-left text-sm text-gray-600 hover:cursor-pointer hover:bg-gray-50">
+                    Visualisasi Data
+                  </button>
+                </a>
+                <a href="/simulasi-statistik">
+                  <button className="w-full rounded-md px-4 py-2 text-left text-sm text-gray-600 hover:cursor-pointer hover:bg-gray-50">
+                    Simulasi Statistik
+                  </button>
+                </a>
               </div>
             </details>
 
